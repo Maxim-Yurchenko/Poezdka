@@ -1,9 +1,52 @@
+
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
         x:Class="Poezdka.MainWindow"
-        Title="Poezdka">
-    Welcome to Avalonia!
+        Title="Стоимость поездки на автомобиле"
+        Width="450"
+        Height="570"
+        Background="#E6E6E6"
+        WindowStartupLocation="CenterScreen">
+
+    <Window.Styles>
+        <StyleInclude Source="/Styles/Mystyles1.axaml"/>
+    </Window.Styles>
+
+    <StackPanel Margin="15" Spacing="8">
+
+        <TextBlock Text="Расчёт стоимости поездки"
+        FontSize="18"
+        FontWeight="Bold"
+        Margin="0,0,0,10"/>
+
+        <TextBlock Text="Марка автомобиля:"/>
+        <TextBox x:Name="CarName"
+        PlaceholderText="Например, Toyota"/>
+
+        <TextBlock Text="Расход топлива (л/100 км):"/>
+        <TextBox x:Name="FuelConsumption"
+        PlaceholderText="Введите расход"/>
+
+        <TextBlock Text="Цена 1 литра топлива (руб.):"/>
+        <TextBox x:Name="FuelPrice"
+        PlaceholderText="Введите цену"/>
+
+        <TextBlock Text="Расстояние (км):"/>
+        <TextBox x:Name="Distance"
+        PlaceholderText="Введите расстояние"/>
+
+        <TextBlock Text="Результат:"
+        FontWeight="Bold"
+        Margin="0,12,0,0"/>
+
+        <TextBlock x:Name="ResultText"
+        Text="Здесь будет результат расчёта"
+        TextWrapping="Wrap"/>
+
+        <Button x:Name="CalculateButton"
+        Content="Рассчитать"
+        HorizontalAlignment="Left"
+        Margin="0,15,0,0"/>
+
+    </StackPanel>
 </Window>
