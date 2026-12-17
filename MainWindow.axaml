@@ -35,6 +35,29 @@
         <TextBox x:Name="Distance"
         PlaceholderText="Введите расстояние"/>
 
+        <TextBlock Text="Выберите операцию:"
+        FontWeight="Bold"
+        Margin="0,10,0,0"/>
+
+    <StackPanel Spacing="5">
+        <RadioButton x:Name="Cost100Radio"
+        Content="Стоимость поездки на 100 км"
+        GroupName="Operation"
+        IsChecked="True"/>
+
+        <RadioButton x:Name="TripCostRadio"
+        Content="Стоимость поездки на указанное расстояние"
+        GroupName="Operation"/>
+
+        <RadioButton x:Name="FuelAmountRadio"
+        Content="Необходимый объём топлива"
+        GroupName="Operation"/>
+    </StackPanel>
+
+        <CheckBox x:Name="RoundTripCheck"
+        Content="Поездка туда и обратно (×2)"
+        Margin="0,5,0,0"/>
+
         <TextBlock Text="Результат:"
         FontWeight="Bold"
         Margin="0,12,0,0"/>
