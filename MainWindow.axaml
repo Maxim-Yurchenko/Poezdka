@@ -1,3 +1,4 @@
+
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         x:Class="Poezdka.MainWindow"
@@ -14,57 +15,83 @@
 
     <StackPanel Margin="15" Spacing="8">
 
-        <TextBlock Text="Расчёт стоимости поездки"
-        FontSize="18"
-        FontWeight="Bold"
-        Margin="0,0,0,10"/>
+<!-- Верхняя панель -->
+<Border Background="#B8C8D8"
+        Padding="5">
 
-        <TextBlock Text="Марка автомобиля:"/>
-        <TextBox Text="{Binding CarName, Mode=TwoWay}"
-        PlaceholderText="Например, Toyota"/>
+    <StackPanel Orientation="Horizontal"
+                Spacing="5">
 
-        <TextBlock Text="Расход топлива (л/100 км):"/>
-        <TextBox Text="{Binding FuelConsumption, Mode=TwoWay}"
-        PlaceholderText="Введите расход"/>
+        <Menu Background="Transparent">
+            <MenuItem Header="Меню:"/>
+        </Menu>
 
-        <TextBlock Text="Цена 1 литра топлива (руб.):"/>
-        <TextBox Text="{Binding FuelPrice, Mode=TwoWay}"
-        PlaceholderText="Введите цену"/>
+        <Button Content="Очистить"
+                Click="Clear_Click"/>
 
-        <TextBlock Text="Расстояние (км):"/>
-        <TextBox Text="{Binding Distance, Mode=TwoWay}"
-        PlaceholderText="Введите расстояние"/>
-
-        <TextBlock Text="Выберите операцию:"
-        FontWeight="Bold"
-        Margin="0,10,0,0"/>
-
-    <StackPanel Spacing="5">
-
-            <RadioButton Content="Стоимость поездки на 100 км"
-            GroupName="Operation"
-            IsChecked="{Binding IsCost100Selected, Mode=TwoWay}"/>
-
-            <RadioButton Content="Стоимость поездки на указанное расстояние"
-            GroupName="Operation"
-            IsChecked="{Binding IsTripCostSelected, Mode=TwoWay}"/>
-
-            <RadioButton Content="Необходимый объём топлива"
-            GroupName="Operation"
-            IsChecked="{Binding IsFuelAmountSelected, Mode=TwoWay}"/>
+        <Button Content="Выход"
+                Click="Exit_Click"/>
 
     </StackPanel>
 
+</Border>
+
+        <TextBlock Text="Расчёт стоимости поездки"
+                   FontSize="18"
+                   FontWeight="Bold"
+                   Margin="0,0,0,10"/>
+
+        <TextBlock Text="Марка автомобиля:"/>
+
+        <TextBox Text="{Binding CarName, Mode=TwoWay}"
+                 PlaceholderText="Например, Toyota"/>
+
+        <TextBlock Text="Расход топлива (л/100 км):"/>
+
+        <TextBox Text="{Binding FuelConsumption, Mode=TwoWay}"
+                 PlaceholderText="Введите расход"/>
+
+        <TextBlock Text="Цена 1 литра топлива (руб.):"/>
+
+        <TextBox Text="{Binding FuelPrice, Mode=TwoWay}"
+                 PlaceholderText="Введите цену"/>
+
+        <TextBlock Text="Расстояние (км):"/>
+
+        <TextBox Text="{Binding Distance, Mode=TwoWay}"
+                 PlaceholderText="Введите расстояние"/>
+
+        <TextBlock Text="Выберите операцию:"
+                   FontWeight="Bold"
+                   Margin="0,10,0,0"/>
+
+        <StackPanel Spacing="5">
+
+            <RadioButton Content="Стоимость поездки на 100 км"
+                         GroupName="Operation"
+                         IsChecked="{Binding IsCost100Selected, Mode=TwoWay}"/>
+
+            <RadioButton Content="Стоимость поездки на указанное расстояние"
+                         GroupName="Operation"
+                         IsChecked="{Binding IsTripCostSelected, Mode=TwoWay}"/>
+
+            <RadioButton Content="Необходимый объём топлива"
+                         GroupName="Operation"
+                         IsChecked="{Binding IsFuelAmountSelected, Mode=TwoWay}"/>
+
+        </StackPanel>
+
         <CheckBox Content="Поездка туда и обратно (×2)"
-        IsChecked="{Binding IsRoundTrip, Mode=TwoWay}"
-        Margin="0,5,0,0"/>
+                  IsChecked="{Binding IsRoundTrip, Mode=TwoWay}"
+                  Margin="0,5,0,0"/>
 
         <TextBlock Text="Результат:"
-        FontWeight="Bold"
-        Margin="0,12,0,0"/>
+                   FontWeight="Bold"
+                   Margin="0,12,0,0"/>
 
         <TextBlock x:Name="ResultText"
-        Text="Введите исходные данные."
-        TextWrapping="Wrap"/>
+                   Text="Введите исходные данные."
+                   TextWrapping="Wrap"/>
+
     </StackPanel>
 </Window>

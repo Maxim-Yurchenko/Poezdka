@@ -17,4 +17,8 @@
         <Setter Property="Height" Value="32"/>
     </Style>
 
+    <Style Selector="Menu">
+        <Setter Property="Background" Value="#B8C8D8"/>
+    </Style>
+
 </Styles>

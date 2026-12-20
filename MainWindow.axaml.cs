@@ -1,4 +1,6 @@
+
 using Avalonia.Controls;
+using Avalonia.Interactivity;
 
 namespace Poezdka;
 
@@ -19,6 +21,8 @@ public partial class MainWindow : Window
         InitializeComponent();
         DataContext = this;
     }
+
+    // Данные автомобиля
 
     public string CarName
     {
@@ -60,6 +64,8 @@ public partial class MainWindow : Window
         }
     }
 
+    // Выбор операции
+
     public bool IsCost100Selected
     {
         get { return isCost100Selected; }
@@ -100,6 +106,32 @@ public partial class MainWindow : Window
         }
     }
 
+    // Очистка полей
+
+    private void Clear_Click(object? sender, RoutedEventArgs e)
+    {
+        CarName = "";
+        FuelConsumption = "";
+        FuelPrice = "";
+        Distance = "";
+
+        IsCost100Selected = true;
+        IsTripCostSelected = false;
+        IsFuelAmountSelected = false;
+        IsRoundTrip = false;
+
+        ResultText.Text = "Введите исходные данные.";
+    }
+
+    // Выход из программы
+
+    private void Exit_Click(object? sender, RoutedEventArgs e)
+    {
+        Close();
+    }
+
+    // Расчёт результата
+
     private void CalculateResult()
     {
         if (string.IsNullOrWhiteSpace(carName))
@@ -109,20 +141,23 @@ public partial class MainWindow : Window
         }
 
         if (!double.TryParse(fuelConsumption, out double consumption)
-            || !(consumption > 0))
+            || consumption <= 0)
         {
+            ResultText.Text = "Введите правильный расход топлива.";
             return;
         }
 
         if (!double.TryParse(fuelPrice, out double price)
-            || !(price > 0))
+            || price <= 0)
         {
+            ResultText.Text = "Введите правильную цену топлива.";
             return;
         }
 
         if (!double.TryParse(distance, out double tripDistance)
-            || !(tripDistance > 0))
+            || tripDistance <= 0)
         {
+            ResultText.Text = "Введите правильное расстояние.";
             return;
         }
 
