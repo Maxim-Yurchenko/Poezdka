@@ -1,6 +1,7 @@
 
 using Avalonia.Controls;
 using Avalonia.Interactivity;
+using Avalonia.Media;
 
 namespace Poezdka;
 
@@ -16,13 +17,13 @@ public partial class MainWindow : Window
     private bool isFuelAmountSelected = false;
     private bool isRoundTrip = false;
 
+    private string currentBackgroundColor = "#E6E6E6";
+
     public MainWindow()
     {
         InitializeComponent();
         DataContext = this;
     }
-
-    // Данные автомобиля
 
     public string CarName
     {
@@ -64,8 +65,6 @@ public partial class MainWindow : Window
         }
     }
 
-    // Выбор операции
-
     public bool IsCost100Selected
     {
         get { return isCost100Selected; }
@@ -106,31 +105,40 @@ public partial class MainWindow : Window
         }
     }
 
-    // Очистка полей
-
     private void Clear_Click(object? sender, RoutedEventArgs e)
     {
-        CarName = "";
-        FuelConsumption = "";
-        FuelPrice = "";
-        Distance = "";
+        CarNameBox.Text = "";
+        FuelConsumptionBox.Text = "";
+        FuelPriceBox.Text = "";
+        DistanceBox.Text = "";
 
-        IsCost100Selected = true;
-        IsTripCostSelected = false;
-        IsFuelAmountSelected = false;
-        IsRoundTrip = false;
+        Cost100Radio.IsChecked = true;
+        RoundTripCheck.IsChecked = false;
 
         ResultText.Text = "Введите исходные данные.";
     }
-
-    // Выход из программы
 
     private void Exit_Click(object? sender, RoutedEventArgs e)
     {
         Close();
     }
 
-    // Расчёт результата
+    private async void Settings_Click(object? sender, RoutedEventArgs e)
+    {
+        SettingsWindow settings = new SettingsWindow (currentBackgroundColor, Width);
+
+        await settings.ShowDialog(this);
+
+        if (settings.IsApplied)
+        {
+            currentBackgroundColor = settings.BackgroundColor;
+
+            Background = new SolidColorBrush(
+                Color.Parse(currentBackgroundColor));
+
+            Width = settings.WidthValue;
+        }
+    }
 
     private void CalculateResult()
     {
