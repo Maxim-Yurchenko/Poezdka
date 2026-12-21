@@ -1,12 +1,10 @@
-
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         x:Class="Poezdka.MainWindow"
-        x:CompileBindings="False"
         Title="Стоимость поездки на автомобиле"
         Icon="/Assets/app.ico"
         Width="450"
-        Height="650"
+        Height="540"
         Background="#E6E6E6"
         WindowStartupLocation="CenterScreen">
 
@@ -14,82 +12,73 @@
         <StyleInclude Source="/Styles/Mystyles1.axaml"/>
     </Window.Styles>
 
-    <StackPanel Margin="15" Spacing="8">
+    <DockPanel>
 
-<Border Background="#B8C8D8"
-        Padding="5">
 
-    <StackPanel Orientation="Horizontal" Spacing="5">
+<Menu DockPanel.Dock="Top">
 
-        <Button Content="Настройки"
-        Click="Settings_Click"/>
+    <MenuItem Header="Меню">
 
-        <Button Content="Очистить"
-        Click="Clear_Click"/>
+        <MenuItem Header="Очистить поля" Click="Clear_Click"/>
 
-        <Button Content="Выход"
-        Click="Exit_Click"/>
+        <MenuItem Header="Параметры окна" Click="Settings_Click"/>
 
-    </StackPanel>
+        <MenuItem x:Name="ToggleToolBarMenuItem"
+        Header="Скрыть панель инструментов" Click="ToggleToolBar_Click"/>
 
-</Border>
+        <MenuItem Header="Выход" Click="Exit_Click"/>
 
-        <TextBlock Text="Расчёт стоимости поездки"
-        FontSize="18" FontWeight="Bold" Margin="0,0,0,10"/>
+    </MenuItem>
 
-        <TextBlock Text="Марка автомобиля:"/>
+    <MenuItem Header="Расчёт">
 
-        <TextBox x:Name="CarNameBox"
-        Text="{Binding CarName, Mode=TwoWay}"
-        PlaceholderText="Например, Toyota"/>
+        <MenuItem x:Name="Cost100MenuItem"
+        Header="Стоимость 100 км" Click="Cost100_Click"/>
 
-        <TextBlock Text="Расход топлива (л/100 км):"/>
+        <MenuItem x:Name="TripCostMenuItem"
+        Header="Стоимость поездки" Click="TripCost_Click"/>
 
-        <TextBox x:Name="FuelConsumptionBox"
-        Text="{Binding FuelConsumption, Mode=TwoWay}"
-        PlaceholderText="Введите расход"/>
+        <MenuItem x:Name="FuelMenuItem"
+        Header="Объём топлива" Click="Fuel_Click"/>
 
-        <TextBlock Text="Цена 1 литра топлива (руб.):"/>
+    </MenuItem>
 
-        <TextBox x:Name="FuelPriceBox"
-        Text="{Binding FuelPrice, Mode=TwoWay}"
-        PlaceholderText="Введите цену"/>
+</Menu>
 
-        <TextBlock Text="Расстояние (км):"/>
 
-        <TextBox x:Name="DistanceBox"
-        Text="{Binding Distance, Mode=TwoWay}"
-        PlaceholderText="Введите расстояние"/>
+        <Border x:Name="ToolBarPanel" DockPanel.Dock="Top" Background="#B8C8D8" Padding="5">
+            <WrapPanel>
+                <Button x:Name="Cost100Button" Content="Стоимость 100 км" Width="NaN" Margin="0,0,5,0" Click="Cost100_Click"/>
+                <Button x:Name="TripCostButton" Content="Стоимость поездки" Width="NaN" Margin="0,0,5,0" Click="TripCost_Click"/>
+                <Button x:Name="FuelButton" Content="Объём топлива" Width="NaN" Click="Fuel_Click"/>
+            </WrapPanel>
+        </Border>
 
-        <TextBlock Text="Выберите операцию:"
-        FontWeight="Bold" Margin="0,10,0,0"/>
+        <StackPanel Margin="15" Spacing="8">
 
-        <StackPanel Spacing="5">
+            <TextBlock Text="Расчёт стоимости поездки"
+            FontSize="18" FontWeight="Bold" Margin="0,0,0,10"/>
 
-            <RadioButton x:Name="Cost100Radio"
-            Content="Стоимость поездки на 100 км"
-            GroupName="Operation" IsChecked="{Binding IsCost100Selected, Mode=TwoWay}"/>
+            <TextBlock Text="Марка автомобиля:"/>
+            <TextBox x:Name="CarNameBox" PlaceholderText="Например, Toyota"/>
 
-            <RadioButton x:Name="TripCostRadio"
-            Content="Стоимость поездки на указанное расстояние"
-            GroupName="Operation" IsChecked="{Binding IsTripCostSelected, Mode=TwoWay}"/>
+            <TextBlock Text="Расход топлива (л/100 км):"/>
+            <TextBox x:Name="FuelConsumptionBox" PlaceholderText="Введите расход"/>
 
-            <RadioButton x:Name="FuelAmountRadio"
-            Content="Необходимый объём топлива"
-            GroupName="Operation" IsChecked="{Binding IsFuelAmountSelected, Mode=TwoWay}"/>
+            <TextBlock Text="Цена 1 литра топлива (руб.):"/>
+            <TextBox x:Name="FuelPriceBox" PlaceholderText="Введите цену"/>
+
+            <TextBlock Text="Расстояние (км):"/>
+            <TextBox x:Name="DistanceBox" PlaceholderText="Введите расстояние"/>
+
+            <CheckBox x:Name="RoundTripCheck" Content="Поездка туда и обратно (×2)"
+            Margin="0,5,0,0"/>
+
+            <TextBlock Text="Результат:" FontWeight="Bold" Margin="0,12,0,0"/>
+            <TextBlock x:Name="ResultText" Text="Введите данные и выберите расчёт."
+            TextWrapping="Wrap"/>
 
         </StackPanel>
 
-        <CheckBox x:Name="RoundTripCheck"
-        Content="Поездка туда и обратно (×2)"
-        IsChecked="{Binding IsRoundTrip, Mode=TwoWay}" Margin="0,5,0,0"/>
-
-        <TextBlock Text="Результат:"
-        FontWeight="Bold" Margin="0,12,0,0"/>
-
-        <TextBlock x:Name="ResultText"
-        Text="Введите исходные данные."
-        TextWrapping="Wrap"/>
-
-    </StackPanel>
+    </DockPanel>
 </Window>

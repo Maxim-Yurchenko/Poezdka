@@ -1,4 +1,6 @@
-
+using System;
+using System.Globalization;
+using System.IO;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Media;
@@ -7,101 +9,94 @@ namespace Poezdka;
 
 public partial class MainWindow : Window
 {
-    private string carName = "";
-    private string fuelConsumption = "";
-    private string fuelPrice = "";
-    private string distance = "";
-
-    private bool isCost100Selected = true;
-    private bool isTripCostSelected = false;
-    private bool isFuelAmountSelected = false;
-    private bool isRoundTrip = false;
-
     private string currentBackgroundColor = "#E6E6E6";
+
+    private static readonly string SettingsPath =
+        Path.Combine(AppContext.BaseDirectory, "settings.txt");
 
     public MainWindow()
     {
         InitializeComponent();
-        DataContext = this;
+        LoadSettings();
     }
 
-    public string CarName
+    private void Cost100_Click(object? sender, RoutedEventArgs e)
     {
-        get { return carName; }
-        set
+        Calculate(1);
+    }
+
+    private void TripCost_Click(object? sender, RoutedEventArgs e)
+    {
+        Calculate(2);
+    }
+
+    private void Fuel_Click(object? sender, RoutedEventArgs e)
+    {
+        Calculate(3);
+    }
+
+    private bool TryGetNumber(string? text, out double value)
+    {
+        value = 0;
+        if (string.IsNullOrWhiteSpace(text))
+            return false;
+
+        text = text.Trim().Replace(',', '.');
+
+        if (!double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out value))
+            return false;
+
+        return double.IsFinite(value) && value > 0;
+    }
+
+    private void Calculate(int operation)
+    {
+        string car = CarNameBox.Text ?? "";
+        if (string.IsNullOrWhiteSpace(car))
         {
-            carName = value;
-            CalculateResult();
+            ResultText.Text = "Введите марку автомобиля.";
+            return;
         }
-    }
 
-    public string FuelConsumption
-    {
-        get { return fuelConsumption; }
-        set
+        if (!TryGetNumber(FuelConsumptionBox.Text, out double consumption))
         {
-            fuelConsumption = value;
-            CalculateResult();
+            ResultText.Text = "Расход топлива должен быть числом больше нуля.";
+            return;
         }
-    }
 
-    public string FuelPrice
-    {
-        get { return fuelPrice; }
-        set
+        if (!TryGetNumber(FuelPriceBox.Text, out double price))
         {
-            fuelPrice = value;
-            CalculateResult();
+            ResultText.Text = "Цена топлива должна быть числом больше нуля.";
+            return;
         }
-    }
 
-    public string Distance
-    {
-        get { return distance; }
-        set
+        double distance = 0;
+        if (operation != 1)
         {
-            distance = value;
-            CalculateResult();
+            if (!TryGetNumber(DistanceBox.Text, out distance))
+            {
+                ResultText.Text = "Расстояние должно быть числом больше нуля.";
+                return;
+            }
+
+            if (RoundTripCheck.IsChecked == true)
+                distance = distance * 2;
         }
-    }
 
-    public bool IsCost100Selected
-    {
-        get { return isCost100Selected; }
-        set
+        if (operation == 1)
         {
-            isCost100Selected = value;
-            CalculateResult();
+            double cost = consumption * price;
+            ResultText.Text = $"Автомобиль: {car}\nСтоимость 100 км: {cost:F2} руб.";
         }
-    }
-
-    public bool IsTripCostSelected
-    {
-        get { return isTripCostSelected; }
-        set
+        else if (operation == 2)
         {
-            isTripCostSelected = value;
-            CalculateResult();
+            double cost = consumption * distance / 100 * price;
+            ResultText.Text = $"Автомобиль: {car}\nСтоимость поездки: {cost:F2} руб.";
         }
-    }
-
-    public bool IsFuelAmountSelected
-    {
-        get { return isFuelAmountSelected; }
-        set
+        else
         {
-            isFuelAmountSelected = value;
-            CalculateResult();
-        }
-    }
-
-    public bool IsRoundTrip
-    {
-        get { return isRoundTrip; }
-        set
-        {
-            isRoundTrip = value;
-            CalculateResult();
+            double liters = consumption * distance / 100;
+            ResultText.Text = $"Автомобиль: {car}\nНеобходимый объём топлива: {liters:F2} л.";
         }
     }
 
@@ -111,11 +106,8 @@ public partial class MainWindow : Window
         FuelConsumptionBox.Text = "";
         FuelPriceBox.Text = "";
         DistanceBox.Text = "";
-
-        Cost100Radio.IsChecked = true;
         RoundTripCheck.IsChecked = false;
-
-        ResultText.Text = "Введите исходные данные.";
+        ResultText.Text = "Введите данные и выберите расчёт.";
     }
 
     private void Exit_Click(object? sender, RoutedEventArgs e)
@@ -123,82 +115,69 @@ public partial class MainWindow : Window
         Close();
     }
 
+    private void ToggleToolBar_Click(object? sender, RoutedEventArgs e)
+    {
+        ToolBarPanel.IsVisible = !ToolBarPanel.IsVisible;
+
+        if (ToolBarPanel.IsVisible)
+            ToggleToolBarMenuItem.Header = "Скрыть панель инструментов";
+        else
+            ToggleToolBarMenuItem.Header = "Показать панель инструментов";
+    }
+
     private async void Settings_Click(object? sender, RoutedEventArgs e)
     {
-        SettingsWindow settings = new SettingsWindow (currentBackgroundColor, Width);
+        SettingsWindow settings = new SettingsWindow(currentBackgroundColor, Width);
 
         await settings.ShowDialog(this);
 
         if (settings.IsApplied)
         {
             currentBackgroundColor = settings.BackgroundColor;
-
-            Background = new SolidColorBrush(
-                Color.Parse(currentBackgroundColor));
-
+            Background = new SolidColorBrush(Color.Parse(currentBackgroundColor));
             Width = settings.WidthValue;
+
+            SaveSettings();
         }
     }
 
-    private void CalculateResult()
+    private void SaveSettings()
     {
-        if (string.IsNullOrWhiteSpace(carName))
+        try
         {
-            ResultText.Text = "Введите марку автомобиля.";
-            return;
+            using var writer = new StreamWriter(SettingsPath, append: false);
+            writer.WriteLine(currentBackgroundColor);
+            writer.WriteLine((int)Width);
         }
+        catch (IOException) { }
+        catch (UnauthorizedAccessException) { }
+    }
 
-        if (!double.TryParse(fuelConsumption, out double consumption)
-            || consumption <= 0)
+    private void LoadSettings()
+    {
+        try
         {
-            ResultText.Text = "Введите правильный расход топлива.";
-            return;
+            if (!File.Exists(SettingsPath))
+                return;
+
+            string[] lines = File.ReadAllLines(SettingsPath);
+            if (lines.Length < 2)
+                return;
+
+            string color = lines[0].Trim();
+            if (!int.TryParse(lines[1].Trim(), out int width))
+                return;
+
+            if (color != "#E6E6E6" && color != "#DCE6F1")
+                return;
+            if (width != 450 && width != 550)
+                return;
+
+            currentBackgroundColor = color;
+            Background = new SolidColorBrush(Color.Parse(color));
+            Width = width;
         }
-
-        if (!double.TryParse(fuelPrice, out double price)
-            || price <= 0)
-        {
-            ResultText.Text = "Введите правильную цену топлива.";
-            return;
-        }
-
-        if (!double.TryParse(distance, out double tripDistance)
-            || tripDistance <= 0)
-        {
-            ResultText.Text = "Введите правильное расстояние.";
-            return;
-        }
-
-        if (isRoundTrip)
-        {
-            tripDistance = tripDistance * 2;
-        }
-
-        double result;
-
-        if (isCost100Selected)
-        {
-            result = consumption * price;
-
-            ResultText.Text =
-                $"Автомобиль: {carName}\n" +
-                $"Стоимость 100 км: {result:F2} руб.";
-        }
-        else if (isTripCostSelected)
-        {
-            result = consumption * tripDistance / 100 * price;
-
-            ResultText.Text =
-                $"Автомобиль: {carName}\n" +
-                $"Стоимость поездки: {result:F2} руб.";
-        }
-        else if (isFuelAmountSelected)
-        {
-            result = consumption * tripDistance / 100;
-
-            ResultText.Text =
-                $"Автомобиль: {carName}\n" +
-                $"Необходимый объём топлива: {result:F2} л.";
-        }
+        catch (IOException) { }
+        catch (UnauthorizedAccessException) { }
     }
 }
