@@ -4,6 +4,7 @@
         x:Class="Poezdka.MainWindow"
         x:CompileBindings="False"
         Title="Стоимость поездки на автомобиле"
+        Icon="/Assets/app.ico"
         Width="450"
         Height="650"
         Background="#E6E6E6"
