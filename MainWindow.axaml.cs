@@ -1,6 +1,6 @@
 using System;
 using System.Globalization;
-using System.IO;
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Media;
@@ -11,28 +11,51 @@ public partial class MainWindow : Window
 {
     private string currentBackgroundColor = "#E6E6E6";
 
-    private static readonly string SettingsPath =
-        Path.Combine(AppContext.BaseDirectory, "settings.txt");
+    private int operation = 1;
+
+    private readonly string[] operationNames =
+    {
+        "", "Стоимость 100 км", "Стоимость поездки", "Необходимый объём топлива"
+    };
 
     public MainWindow()
     {
         InitializeComponent();
-        LoadSettings();
+
+        TextBox[] boxes = { CarNameBox, FuelConsumptionBox, FuelPriceBox, DistanceBox };
+        foreach (TextBox box in boxes)
+            box.PropertyChanged += Box_PropertyChanged;
+
+        Calculate();
+    }
+
+    private void Box_PropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
+    {
+        if (e.Property == TextBox.TextProperty)
+            Calculate();
     }
 
     private void Cost100_Click(object? sender, RoutedEventArgs e)
     {
-        Calculate(1);
+        operation = 1;
+        Calculate();
     }
 
     private void TripCost_Click(object? sender, RoutedEventArgs e)
     {
-        Calculate(2);
+        operation = 2;
+        Calculate();
     }
 
     private void Fuel_Click(object? sender, RoutedEventArgs e)
     {
-        Calculate(3);
+        operation = 3;
+        Calculate();
+    }
+
+    private void RoundTripCheck_Click(object? sender, RoutedEventArgs e)
+    {
+        Calculate();
     }
 
     private bool TryGetNumber(string? text, out double value)
@@ -49,9 +72,20 @@ public partial class MainWindow : Window
         return double.IsFinite(value) && value > 0;
     }
 
-    private void Calculate(int operation)
+    private void Calculate()
     {
         string car = CarNameBox.Text ?? "";
+        string name = operationNames[operation];
+
+        if (string.IsNullOrWhiteSpace(car)
+            && string.IsNullOrWhiteSpace(FuelConsumptionBox.Text)
+            && string.IsNullOrWhiteSpace(FuelPriceBox.Text)
+            && string.IsNullOrWhiteSpace(DistanceBox.Text))
+        {
+            ResultText.Text = $"Автомобиль: –\n{name}: –";
+            return;
+        }
+
         if (string.IsNullOrWhiteSpace(car))
         {
             ResultText.Text = "Введите марку автомобиля.";
@@ -107,22 +141,12 @@ public partial class MainWindow : Window
         FuelPriceBox.Text = "";
         DistanceBox.Text = "";
         RoundTripCheck.IsChecked = false;
-        ResultText.Text = "Введите данные и выберите расчёт.";
+        Calculate();
     }
 
     private void Exit_Click(object? sender, RoutedEventArgs e)
     {
         Close();
-    }
-
-    private void ToggleToolBar_Click(object? sender, RoutedEventArgs e)
-    {
-        ToolBarPanel.IsVisible = !ToolBarPanel.IsVisible;
-
-        if (ToolBarPanel.IsVisible)
-            ToggleToolBarMenuItem.Header = "Скрыть панель инструментов";
-        else
-            ToggleToolBarMenuItem.Header = "Показать панель инструментов";
     }
 
     private async void Settings_Click(object? sender, RoutedEventArgs e)
@@ -136,48 +160,6 @@ public partial class MainWindow : Window
             currentBackgroundColor = settings.BackgroundColor;
             Background = new SolidColorBrush(Color.Parse(currentBackgroundColor));
             Width = settings.WidthValue;
-
-            SaveSettings();
         }
-    }
-
-    private void SaveSettings()
-    {
-        try
-        {
-            using var writer = new StreamWriter(SettingsPath, append: false);
-            writer.WriteLine(currentBackgroundColor);
-            writer.WriteLine((int)Width);
-        }
-        catch (IOException) { }
-        catch (UnauthorizedAccessException) { }
-    }
-
-    private void LoadSettings()
-    {
-        try
-        {
-            if (!File.Exists(SettingsPath))
-                return;
-
-            string[] lines = File.ReadAllLines(SettingsPath);
-            if (lines.Length < 2)
-                return;
-
-            string color = lines[0].Trim();
-            if (!int.TryParse(lines[1].Trim(), out int width))
-                return;
-
-            if (color != "#E6E6E6" && color != "#DCE6F1")
-                return;
-            if (width != 450 && width != 550)
-                return;
-
-            currentBackgroundColor = color;
-            Background = new SolidColorBrush(Color.Parse(color));
-            Width = width;
-        }
-        catch (IOException) { }
-        catch (UnauthorizedAccessException) { }
     }
 }

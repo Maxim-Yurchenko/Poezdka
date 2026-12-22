@@ -4,7 +4,7 @@
         Title="Стоимость поездки на автомобиле"
         Icon="/Assets/app.ico"
         Width="450"
-        Height="540"
+        Height="480"
         Background="#E6E6E6"
         WindowStartupLocation="CenterScreen">
 
@@ -14,45 +14,24 @@
 
     <DockPanel>
 
+        <Menu DockPanel.Dock="Top">
 
-<Menu DockPanel.Dock="Top">
+            <MenuItem Header="Меню">
+                <MenuItem Header="Очистить поля" Click="Clear_Click"/>
+                <MenuItem Header="Параметры окна" Click="Settings_Click"/>
+                <MenuItem Header="Выход" Click="Exit_Click"/>
+            </MenuItem>
 
-    <MenuItem Header="Меню">
+            <MenuItem Header="Расчёт">
+                <MenuItem Header="Стоимость 100 км" Click="Cost100_Click"
+                ToggleType="Radio" GroupName="Operation" IsChecked="True"/>
+                <MenuItem Header="Стоимость поездки" Click="TripCost_Click"
+                ToggleType="Radio" GroupName="Operation"/>
+                <MenuItem Header="Объём топлива" Click="Fuel_Click"
+                ToggleType="Radio" GroupName="Operation"/>
+            </MenuItem>
 
-        <MenuItem Header="Очистить поля" Click="Clear_Click"/>
-
-        <MenuItem Header="Параметры окна" Click="Settings_Click"/>
-
-        <MenuItem x:Name="ToggleToolBarMenuItem"
-        Header="Скрыть панель инструментов" Click="ToggleToolBar_Click"/>
-
-        <MenuItem Header="Выход" Click="Exit_Click"/>
-
-    </MenuItem>
-
-    <MenuItem Header="Расчёт">
-
-        <MenuItem x:Name="Cost100MenuItem"
-        Header="Стоимость 100 км" Click="Cost100_Click"/>
-
-        <MenuItem x:Name="TripCostMenuItem"
-        Header="Стоимость поездки" Click="TripCost_Click"/>
-
-        <MenuItem x:Name="FuelMenuItem"
-        Header="Объём топлива" Click="Fuel_Click"/>
-
-    </MenuItem>
-
-</Menu>
-
-
-        <Border x:Name="ToolBarPanel" DockPanel.Dock="Top" Background="#B8C8D8" Padding="5">
-            <WrapPanel>
-                <Button x:Name="Cost100Button" Content="Стоимость 100 км" Width="NaN" Margin="0,0,5,0" Click="Cost100_Click"/>
-                <Button x:Name="TripCostButton" Content="Стоимость поездки" Width="NaN" Margin="0,0,5,0" Click="TripCost_Click"/>
-                <Button x:Name="FuelButton" Content="Объём топлива" Width="NaN" Click="Fuel_Click"/>
-            </WrapPanel>
-        </Border>
+        </Menu>
 
         <StackPanel Margin="15" Spacing="8">
 
@@ -72,10 +51,11 @@
             <TextBox x:Name="DistanceBox" PlaceholderText="Введите расстояние"/>
 
             <CheckBox x:Name="RoundTripCheck" Content="Поездка туда и обратно (×2)"
+            Click="RoundTripCheck_Click"
             Margin="0,5,0,0"/>
 
             <TextBlock Text="Результат:" FontWeight="Bold" Margin="0,12,0,0"/>
-            <TextBlock x:Name="ResultText" Text="Введите данные и выберите расчёт."
+            <TextBlock x:Name="ResultText" Text="Автомобиль: –&#10;Стоимость 100 км: –"
             TextWrapping="Wrap"/>
 
         </StackPanel>
